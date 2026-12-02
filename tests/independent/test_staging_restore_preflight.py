@@ -21,7 +21,7 @@ import os
 # are the recorded reason it was not used. Skipped by default; set
 # RUN_ABANDONED_PREFLIGHT_EVIDENCE=1 on a machine that has the file to reproduce them.
 SOURCE_PATH = pathlib.Path(
-    "/Volumes/DATA/Development/_ops/search-tools/preflight_readonly.py"
+    "/Users/truong/Projects/_ops/search-tools/preflight_readonly.py"
 )
 if os.environ.get("RUN_ABANDONED_PREFLIGHT_EVIDENCE") != "1" or not SOURCE_PATH.is_file():
     raise unittest.SkipTest("abandoned preflight_readonly.py evidence (opt-in, file outside Git)")

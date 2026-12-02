@@ -944,9 +944,9 @@ class StdinWiringWithRealPython(unittest.TestCase):
         self.assertEqual(r.stderr, "")
 
     def test_operations_commands_use_exactly_this_invocation(self):
-        self.assertIn("python3 -I -B -' < \"/Volumes/DATA/Development/Search-tools/scripts/"
+        self.assertIn("python3 -I -B -' < \"/Users/truong/Projects/tools/Search-tools/scripts/"
                       "staging_restore_identity_readonly.py\"", OPS)
-        self.assertIn("python3 -I -B - --create' < \"/Volumes/DATA/Development/Search-tools/scripts/"
+        self.assertIn("python3 -I -B - --create' < \"/Users/truong/Projects/tools/Search-tools/scripts/"
                       "staging_restore_create_temp.py\"", OPS)
 
     def test_pinned_script_hashes_in_operations_equal_actual_files(self):

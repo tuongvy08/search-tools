@@ -30,7 +30,7 @@ import types
 import unittest
 from unittest import mock
 
-OPS = Path('/Volumes/DATA/Development/_ops/search-tools')
+OPS = Path('/Users/truong/Projects/_ops/search-tools')
 LOCKED = OPS / 'locked-2026-09-30'
 REPO = Path(__file__).resolve().parents[2]
 CONTRACT = REPO / 'specs/deploy-regulatory-manual-edit-production/VERIFICATION.md'

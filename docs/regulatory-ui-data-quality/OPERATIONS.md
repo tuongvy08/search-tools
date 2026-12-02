@@ -1,9 +1,11 @@
 # Chuẩn bị phát hành quy tắc CAS — 2026-11-02
 
 Đã commit/push/PR #41 và triển khai code `e33b0a2` trên staging sau PO duyệt
-ngày 2026-11-04; [hậu kiểm kỹ thuật + browser PASS](STAGING.md), chờ PO nghiệm thu staging.
-Phạm vi PO đã duyệt: local và staging; xem giao diện production để đối chiếu.
-Phần ghi production phải được duyệt riêng sau kiểm chứng độc lập.
+ngày 2026-11-04; [hậu kiểm kỹ thuật + browser PASS](STAGING.md), PO đã nghiệm thu staging và cho merge PR #41 (main `168ae95`).
+Production `168ae95` đã triển khai và hậu kiểm PASS sau PO duyệt bắt đầu; xem
+[kết quả production](../regulatory-cas-production/PRODUCTION_RELEASE_2026-11-04.md).
+Không migration/sửa dữ liệu/dọn nhãn. Phần dưới lưu kế hoạch đã dùng; cleanup
+vẫn cần phê duyệt riêng.
 
 ## Hành vi của bản sửa
 
@@ -13,7 +15,7 @@ Phần ghi production phải được duyệt riêng sau kiểm chứng độc l
   đối chiếu; chỉ cho xem/ngừng. Không tự chuyển tên sang CAS.
 - Không có quy tắc CAS thì không có cảnh báo tự động; đây không phải kết luận
   về việc được phép nhập khẩu. Bản sửa tác động mọi quy tắc tên/mã cũ, không
-  chỉ một CAS. Cần PO chấp nhận tác động này trước phát hành.
+  chỉ một CAS. PO đã chấp nhận tác động này trước phát hành.
 - Hai nhãn sai bị loại khỏi lựa chọn thêm quy tắc, vẫn hiện ở danh mục để
   đối soát. Công cụ dọn là bước riêng, không chạy tự động khi deploy.
 

@@ -1,9 +1,9 @@
 # Triển khai và kiểm chứng staging — 2026-11-04
 
 PO đã nghiệm thu local, cho commit/push/PR và triển khai/kiểm chứng staging.
-PR: https://github.com/tuongvy08/search-tools/pull/41 (OPEN, chưa merge).
-Trạng thái: **kiểm chứng kỹ thuật và smoke giao diện staging PASS; sẵn sàng PO nghiệm thu staging**.
-Production chưa thay đổi; không chạy công cụ dọn nhãn trên staging/production.
+PR: https://github.com/tuongvy08/search-tools/pull/41 (MERGED ngày 2026-11-04, main `168ae95`).
+Trạng thái: **kiểm chứng kỹ thuật và smoke giao diện staging PASS; PO đã nghiệm thu và cho merge PR #41**.
+Production sau đó đã triển khai `168ae95` và hậu kiểm PASS theo [hồ sơ riêng](../regulatory-cas-production/PRODUCTION_RELEASE_2026-11-04.md); không chạy công cụ dọn nhãn trên staging/production.
 
 ## Phiên bản và phạm vi
 
@@ -97,8 +97,8 @@ Không xuất/copy giá, không lưu dữ liệu quy tắc/sản phẩm trong l�
 
 ## Phần cần PO duyệt tiếp
 
-Smoke kỹ thuật và browser đã đạt. PO chưa nghiệm thu staging/cho merge PR hoặc phát hành production. Hai nhãn sai và quy tắc dữ liệu production vẫn giữ nguyên; kiểm tham chiếu và dọn là thao tác riêng sau phê duyệt. Không coi kết quả staging là bằng chứng đã sửa production.
+Smoke kỹ thuật và browser đã đạt. PO đã nghiệm thu staging và duyệt merge PR #41; main=`168ae95`. PO cho chuẩn bị production, chưa duyệt truy cập/chuyển bản production. Hồ sơ tiếp nối: [chuẩn bị production](../regulatory-cas-production/PREPARE.md). Hai nhãn sai và quy tắc dữ liệu production vẫn giữ nguyên; kiểm tham chiếu và dọn là thao tác riêng sau phê duyệt. Không coi kết quả staging là bằng chứng đã sửa production.
 
 CI GitHub: không có workflow/check được cấu hình, PR báo không có checks;
-không gọi đó là CI PASS. Chưa duyệt merge hoặc production. Dọn nhãn cần
+không gọi đó là CI PASS. Merge đã được duyệt/thực hiện; production chưa được duyệt thực thi. Dọn nhãn cần
 phê duyệt riêng, kiểm FK + text reference và timeout theo OPERATIONS.

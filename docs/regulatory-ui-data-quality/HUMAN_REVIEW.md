@@ -1,10 +1,10 @@
 # Checkpoint để PO xem xét — 2026-11-04
 
 Branch: `codex/fix-regulatory-menu-status`. Đã commit `e33b0a2`, push và tạo
-PR #41; code đã lên staging, chưa merge/phát hành production.
+PR #41; code đã lên staging. PO đã nghiệm thu staging và cho merge ngày 2026-11-04; main `168ae95`; production sau đó đã phát hành và hậu kiểm PASS theo [hồ sơ riêng](../regulatory-cas-production/PRODUCTION_RELEASE_2026-11-04.md).
 PO đã nghiệm thu local và cho commit/push/tạo PR, triển khai/kiểm chứng staging
-ngày 2026-11-04. Chưa duyệt merge hoặc production.
-Kiểm chứng kỹ thuật và browser staging PASS sau PO đăng nhập; chờ PO nghiệm thu staging, xem [STAGING](STAGING.md).
+ngày 2026-11-04. Sau đó PO duyệt merge #41, chuẩn bị và bắt đầu production; chưa cho dọn nhãn/sửa dữ liệu.
+Kiểm chứng kỹ thuật và browser staging PASS sau PO đăng nhập; PO đã nghiệm thu staging, xem [STAGING](STAGING.md).
 Verifier v2 PASS V1–V6; review chéo chỉ đọc đã xong, không có finding chặn.
 Nghiệp vụ đã chốt: tự động đối chiếu CAS; tình trạng gán riêng chỉ thắng khi
 hãng bật ưu tiên; không tự chuyển CAS chữ số đặc biệt sang số thông thường.
@@ -71,7 +71,7 @@ hãng bật ưu tiên; không tự chuyển CAS chữ số đặc biệt sang s�
 ## Bước kế tiếp
 
 PO đã nghiệm thu local, cho commit/push/tạo PR và triển khai staging.
-PR #41 đã mở, staging technical và browser smoke PASS; chờ PO nghiệm thu staging và duyệt merge. Production/dọn nhãn
+PR #41 đã merge sau PO nghiệm thu staging; tiếp theo [chuẩn bị production](../regulatory-cas-production/PREPARE.md). Production/dọn nhãn
 vẫn là bước duyệt riêng theo [OPERATIONS](OPERATIONS.md), có kiểm tra trước/sau.
 
 Ảnh hưởng cần chấp nhận trước phát hành: quy tắc tên/mã chung ngừng tạo cảnh

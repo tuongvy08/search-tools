@@ -155,7 +155,7 @@ regulatory-manual-edit đã merge qua PR #22 (`main@2ec9b6c`). Task vận hành
   container tạm đã dừng/tự xóa, không chạm DB local gốc hoặc UAT.
 - Đã **soạn nhưng CHƯA CHẠY** runbook STAGING: `STAGING_RUNBOOK.md` trong
   thư mục docs trên. Script để PO review nằm ngoài repo ở
-  `/Volumes/DATA/Development/_ops/search-tools/`: `prepare_regulatory_staging.py`,
+  `/Users/truong/Projects/_ops/search-tools/`: `prepare_regulatory_staging.py`,
   `cutover_regulatory_staging.py`, `inspect_regulatory_staging_after_interruption.py`;
   `preflight_readonly.py` của PO giữ nguyên. Chỉ kiểm tra cú pháp script và
   `git diff --check`; **không SSH, backup, stop service, migrate, deploy**.

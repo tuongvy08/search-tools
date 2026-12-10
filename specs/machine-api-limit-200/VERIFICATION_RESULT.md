@@ -46,6 +46,10 @@ Evidence: không có số đo. Đã thử đo chỉ-đọc trên `products_local
 Negative case đã thử: không.
 Residual risk: **toàn bộ claim chưa được chứng minh** — thời gian < 3 giây cho `64-17-5`, `7647-01-0`, `67-56-1` với `limit=200` ở CPU 50% và giới hạn 3 giây mỗi truy vấn; nhật ký không lỗi.
 
+## V5 — smoke staging (do agent triển khai chạy, không phải verifier)
+
+Kết quả: PASS. Mã commit `2f5fbcf` (`machine_api.py` sha256 `715c208e…`), sao lưu bản cũ `4b44868f…` ở `/root/machine-limit200/` trên staging; chỉ khởi động lại `search-tools-machine-api`. Dịch vụ `active`; qua Nginx + TLS: `/health` 200, không thẻ 401, `/login` 200; journald 5 phút không có `ERROR`/`Traceback`. So bản cũ với bản mới bằng hai gunicorn tạm (127.0.0.1:8111/8112, CPU 50%, đúng role DB của dịch vụ, thẻ ngẫu nhiên chỉ có hiệu lực với hai tiến trình đó, đã dọn): **76/76 đạt**. `limit=200`: `64-17-5` 200 sản phẩm 170 ms 216 KB (50: 131 ms 54 KB); `7647-01-0` 200, 93 ms 206 KB; `67-56-1` 196, 133 ms 204 KB; `877-24-7` 63, 75 ms; `ethanol` 200, 448 ms. Mặc định, `limit` ≤ 50, thẻ khách, batch, `/stock`, `/compliance`, `openapi.json` y hệt bản cũ; `201`/`1000000` kẹp về 200. Chưa gọi bằng thẻ qua đúng dịch vụ + Nginx đang chạy (không cấp thẻ mới), chưa chạy qua n8n.
+
 ## Ngoài các claim
 
 1. **Test cũ không đạt (không do thay đổi này):** `test_machine_api_batch_independent.B1_OldVsNew` khẳng định `origin/main` chưa có `products/batch`, nhưng `origin/main` = `a897472` đã có (merge PR #43). Ca này dừng trước khi so sánh. File test không bị diff này sửa. Phân loại: VERIFICATION_CONTRACT_PROBLEM (mốc so sánh của test đã lỗi thời).

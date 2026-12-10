@@ -154,6 +154,12 @@ PO duyệt nội dung 2026-12-10 ("Nâng lên 200"). Hợp đồng: [specs/machi
 
 `machine_api.py`: bản cũ sha256 `4b44868f65464960326921cb11c7d1f42b2a0f2ecbdbd0d5f85f936efe25501e`, bản mới `715c208e5231a1cfa18f07537e37fb817b88609074d93002bdb44e01c53fd34b`.
 
+### Staging (2026-12-10) — đã cài
+
+Mã commit `2f5fbcf` (`machine_api.py` sha256 `715c208e…`), sao lưu bản cũ `4b44868f…` ở `/root/machine-limit200/` trên staging; chỉ khởi động lại `search-tools-machine-api`. Dịch vụ `active`; qua Nginx + TLS: `/health` 200, không thẻ 401, `/login` 200; journald 5 phút không có `ERROR`/`Traceback`. So bản cũ với bản mới bằng hai gunicorn tạm (127.0.0.1:8111/8112, CPU 50%, đúng role DB của dịch vụ, thẻ ngẫu nhiên chỉ có hiệu lực với hai tiến trình đó, đã dọn): **76/76 đạt**. `limit=200`: `64-17-5` 200 sản phẩm 170 ms 216 KB (50: 131 ms 54 KB); `7647-01-0` 200, 93 ms 206 KB; `67-56-1` 196, 133 ms 204 KB; `877-24-7` 63, 75 ms; `ethanol` 200, 448 ms. Mặc định, `limit` ≤ 50, thẻ khách, batch, `/stock`, `/compliance`, `openapi.json` y hệt bản cũ; `201`/`1000000` kẹp về 200. Chưa gọi bằng thẻ qua đúng dịch vụ + Nginx đang chạy (không cấp thẻ mới), chưa chạy qua n8n.
+
+Quay lại staging: chép `/root/machine-limit200/machine_api.py.before` về `/srv/search-tools-machine-api/app/machine_api.py` (0644 root) rồi `systemctl restart search-tools-machine-api`.
+
 ### Production — CHƯA làm, cần PO duyệt trực tiếp
 
 Chạy từ máy làm việc, trong thư mục kho có nhánh `feature/machine-api-limit-200`. Dừng ngay nếu một kiểm tra không đúng.

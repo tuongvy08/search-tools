@@ -82,6 +82,11 @@ class InternalBase(MachineApiBase):
         product("Ca gần giống", "CAS-NEAR", "164-17-50", "ALPHA", "1L")  # CAS chỉ CHỨA '64-17-5'
         for index in range(60):
             product(f"Bulk acid {index:02d}", f"BLK-{index:03d}", "", "ALPHA", "1L")
+        # Kiểm trần của thẻ nội bộ: 201 sản phẩm "Capacity" (hơn trần đúng 1), 200 sản phẩm "Exactly" (đúng trần)
+        cls.sql("INSERT INTO products(name, code, cas, brand, size, price, ship, note, source_brand) "
+                "SELECT 'Capacity item ' || g, 'CAP-' || g, '', 'ALPHA', '1L', '1', '1', '', 'ALPHA' FROM generate_series(1000, 1200) AS g")
+        cls.sql("INSERT INTO products(name, code, cas, brand, size, price, ship, note, source_brand) "
+                "SELECT 'Exactly item ' || g, 'EXA-' || g, '', 'ALPHA', '1L', '1', '1', '', 'ALPHA' FROM generate_series(1000, 1199) AS g")
         # Ma trận so khớp giá với ứng dụng nhân viên: ≥ 30 sản phẩm, nhiều hãng/tiền tệ/định dạng
         cls.parity_codes = []
         brand_cycle = list(BRANDS) + ["HANGLA"]  # HANGLA không có trong brand_master
@@ -369,8 +374,18 @@ class InternalVisibilityTests(InternalBase):
     def test_internal_limits(self):
         default = self.internal("bulk").get_json()
         self.assertEqual((default["count"], default["more"]), (20, True))
-        maximum = self.internal("bulk", limit="500").get_json()
-        self.assertEqual((maximum["count"], maximum["more"]), (50, True))
+        under = self.internal("bulk", limit="500").get_json()
+        self.assertEqual((under["count"], under["more"]), (60, False))
+        self.assertEqual(self.internal("capacity item", limit="51").get_json()["count"], 51)
+        for asked in ("200", "201", "1000000"):
+            capped = self.internal("capacity item", limit=asked).get_json()
+            self.assertEqual((capped["count"], capped["more"]), (200, True), asked)
+        exact = self.internal("exactly item", limit="200").get_json()
+        self.assertEqual((exact["count"], exact["more"]), (200, False))
+        # trang 50 là đúng 50 phần tử đầu của trang 200
+        first = self.internal("capacity item", limit="50").get_json()["results"]
+        full = self.internal("capacity item", limit="200").get_json()["results"]
+        self.assertEqual(first, full[:50])
         for bad in ("0", "abc", "-1", "1.5", ""):
             if bad == "":
                 self.assertEqual(self.internal("bulk", limit=bad).status_code, 200)

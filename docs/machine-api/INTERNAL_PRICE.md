@@ -21,7 +21,7 @@ n8n của PO nhận yêu cầu báo giá (email, Zalo...), tự tra cứu trên 
 - **Hai tài khoản database tách biệt** (phòng thủ nhiều lớp): `machine_api_ro` (khách; vẫn không đọc được cột giá) và `machine_api_internal_ro` (nội bộ; chỉ SELECT các cột cần của 3 loại dữ liệu + bảng tỷ giá). Thẻ khách **không bao giờ** dùng kết nối nội bộ; thiếu `MACHINE_INTERNAL_DATABASE_URL` thì thẻ nội bộ bị từ chối (503), không lùi về kết nối khách.
 - Thẻ nội bộ **bắt buộc** có `allowed_ips`; không cần `team_id`; luôn trả số lượng tồn chính xác.
 - Giá VND = đúng công thức ứng dụng nhân viên: `round(giá × hệ số ship × tỷ giá, -3)`, tỷ giá qua cùng bộ phân giải `currency_rates`; không phân giải được tỷ giá → trả `unit_price_vnd = null` + trạng thái, **không bao giờ** tính bằng tỷ giá 1.
-- Sửa **xếp hạng** (lỗi gây tạm dừng 2026-11-15): trùng mã → trùng CAS → trùng tên → bắt đầu bằng → chứa; trong cùng mức, **xen đều các hãng**. Áp dụng cho cả thẻ khách. Thẻ nội bộ được trả tới 50 kết quả (mặc định 20).
+- Sửa **xếp hạng** (lỗi gây tạm dừng 2026-11-15): trùng mã → trùng CAS → trùng tên → bắt đầu bằng → chứa; trong cùng mức, **xen đều các hãng**. Áp dụng cho cả thẻ khách. Thẻ nội bộ được trả tới 200 kết quả (mặc định 20; trước 2026-12-10 là 50, xem OPERATIONS mục 9).
 - Bộ lọc cuối `_assert_clean` vẫn chặn khóa id/nội bộ kỹ thuật; với thẻ khách vẫn chặn mọi khóa giá/ghi chú.
 
 ## Kiểm chứng

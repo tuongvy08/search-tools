@@ -160,7 +160,17 @@ Mã commit `2f5fbcf` (`machine_api.py` sha256 `715c208e…`), sao lưu bản cũ
 
 Quay lại staging: chép `/root/machine-limit200/machine_api.py.before` về `/srv/search-tools-machine-api/app/machine_api.py` (0644 root) rồi `systemctl restart search-tools-machine-api`.
 
-### Production — CHƯA làm, cần PO duyệt trực tiếp
+### Production (2026-12-10) — đã cài
+
+PO duyệt trực tiếp trong phiên triển khai ("Đồng ý bắt đầu"). Đẩy nhánh, mở PR [#45](https://github.com/tuongvy08/search-tools/pull/45), cài `machine_api.py` lúc 02:58:40 UTC, chỉ khởi động lại `search-tools-machine-api`.
+
+- Trước khi cài: 3 dịch vụ `active`, sha256 đúng bản cũ `4b44868f…`; sao lưu ở `/root/machine-limit200/machine_api.py.before` (sha256 khớp); không có execution n8n đang chạy.
+- Sau khi cài: sha256 `715c208e…`; dịch vụ `active`; `/health` ok; không thẻ 401 (nội bộ và HTTPS); `/login` 200; journald từ lúc khởi động lại: 0 `ERROR`/`Traceback`.
+- Một lượt gọi chỉ đọc qua n8n (thẻ đang dùng của bot) cho `64-17-5`, `limit=200`: trước 50 sản phẩm 49 KB, sau **200** sản phẩm 195 KB, cổng API xử lý 139 ms; `more=true` (khớp 360); 50 dòng đầu giống hệt trước; cả 200 có giá, pháp chế, tồn kho; `/products/batch` với `max_per_item=200` vẫn trả 50. Số hãng vẫn 13 như khi trả 50.
+- Workflow n8n tạm `TAM_thu_muc_200_Search_tools` dùng để đo đã được lưu trữ (archive).
+- Bot n8n **chưa** đổi `limit`; việc đó làm ở phiên khác.
+
+### Lệnh đã dùng cho production
 
 Chạy từ máy làm việc, trong thư mục kho có nhánh `feature/machine-api-limit-200`. Dừng ngay nếu một kiểm tra không đúng.
 

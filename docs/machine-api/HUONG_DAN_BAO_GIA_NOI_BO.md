@@ -34,7 +34,7 @@ Tài liệu liên quan: [HUONG_DAN_KET_NOI](HUONG_DAN_KET_NOI.md) (thẻ khách,
 
 ### 3.1 `/products` — tìm hàng hóa kèm giá, pháp chế, tồn kho
 
-Tham số: `q` (3–100 ký tự; mã, CAS hoặc tên), `limit` (mặc định 20, tối đa 50).
+Tham số: `q` (3–100 ký tự; mã, CAS hoặc tên), `limit` (mặc định 20, tối đa 200; bản đang chạy trên production còn tối đa 50 cho tới khi cài bản 200, xem OPERATIONS mục 9).
 
 Thứ tự kết quả: trùng mã → trùng CAS → trùng tên → bắt đầu bằng → chứa; trong cùng mức xen đều các hãng. `more = true` nghĩa là còn kết quả chưa trả.
 

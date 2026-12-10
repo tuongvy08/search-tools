@@ -1136,9 +1136,13 @@ class I7_Ranking(Base):
 
     def test_limits_caps_and_defaults(self):
         self.assertEqual(self.js("glucose")["count"], 20)                                       # mặc định nội bộ 20
-        self.assertEqual(self.js("glucose", limit="500")["count"], 50)
+        # PO 2026-12-10: trần thẻ nội bộ 50 -> 200 (specs/machine-api-limit-200). Oracle: đếm trực tiếp bằng SQL.
+        total = self.env.sql("SELECT count(*) FROM products WHERE name ILIKE '%%glucose%%' OR code ILIKE '%%glucose%%' "
+                         "OR cas ILIKE '%%glucose%%'")[0][0]
+        self.assertTrue(51 < total <= 200, total)
+        self.assertEqual(self.js("glucose", limit="500")["count"], total)
         self.assertEqual(self.js("glucose", limit="50")["count"], 50)
-        self.assertEqual(self.js("glucose", limit="51")["count"], 50)
+        self.assertEqual(self.js("glucose", limit="51")["count"], 51)
         self.assertEqual(self.js("glucose", token="cfull")["count"], 10)                         # mặc định khách 10
         self.assertEqual(self.js("glucose", token="cfull", limit="500")["count"], 10)
         self.assertEqual(self.js("glucose", token="climited", limit="500")["count"], 10)

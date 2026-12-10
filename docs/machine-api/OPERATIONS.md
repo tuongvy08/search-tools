@@ -74,7 +74,7 @@ Sau sửa (staging, 2026-11-15): dòng truy vết xuất đúng vào journald ch
 
 Kế hoạch: [INTERNAL_PRICE](INTERNAL_PRICE.md). Hợp đồng: [specs/machine-api-internal-price/VERIFICATION.md](../../specs/machine-api-internal-price/VERIFICATION.md).
 
-**Khác thẻ khách:** `profile=internal`; không gắn team, thấy mọi hãng và mọi trường của hàng hóa + giá + pháp chế + tồn kho (giá gốc, hệ số ship, tiền tệ, tỷ giá, giá VND đúng công thức ứng dụng `round(giá × ship × tỷ giá, -3)`, ghi chú sản phẩm, lô tồn kho kèm giá/ghi chú tồn kho); tối đa 50 kết quả (mặc định 20); **bắt buộc** `allowed_ips`; hạn tối đa 90 ngày (công cụ cấp thẻ chặn dài hơn); thẻ khách **không bao giờ** có giá.
+**Khác thẻ khách:** `profile=internal`; không gắn team, thấy mọi hãng và mọi trường của hàng hóa + giá + pháp chế + tồn kho (giá gốc, hệ số ship, tiền tệ, tỷ giá, giá VND đúng công thức ứng dụng `round(giá × ship × tỷ giá, -3)`, ghi chú sản phẩm, lô tồn kho kèm giá/ghi chú tồn kho); tối đa 200 kết quả (mặc định 20; trước 2026-12-10 là 50, xem mục 9); **bắt buộc** `allowed_ips`; hạn tối đa 90 ngày (công cụ cấp thẻ chặn dài hơn); thẻ khách **không bao giờ** có giá.
 
 **Hạ tầng thêm so với mục 1:**
 
@@ -147,3 +147,53 @@ Thiết kế + cách gọi: [BATCH](BATCH.md). Hợp đồng: [specs/machine-api
 - **Chạy thật qua n8n (B9):** workflow chạy tay `UAT_tra_hang_loat_Search_tools` (`fXx0ygUei4lki3I2`, credential `Search_Tools_Machine_API_Noi_bo`, lần chạy `376401`): 120 mã thật (12 mã viết thường + khoảng trắng) + 2 mã giả + 1 CAS → 1 lời gọi HTTP 200, **123/123 dòng về đúng thứ tự**, 121 FOUND, 2 NOT_FOUND, 120 dòng tự điền được; cả workflow 0,54 giây (trước đây 120 mã ≈ 135 giây). Đối chiếu SQL độc lập trên production (chỉ đọc): **12/12** sản phẩm có giá khớp từng đồng; **128/128** sản phẩm `NO_PRICE_DATA` đúng là chưa có giá/ship.
 - **Hoàn tác:** `cp -p /root/machine-batch-deploy-20261127/machine_api.py.before /srv/search-tools-machine-api/app/machine_api.py` → `systemctl restart search-tools-machine-api`; `cp -p /root/machine-batch-deploy-20261127/machine-api-location.conf.before /etc/nginx/snippets/machine-api-location.conf` → `nginx -t` → `systemctl reload nginx`.
 - **Staging:** đã thu hồi + xóa 2 thẻ thử `smoke-batch-*` và file thẻ tạm (2026-11-27).
+
+## 9. Nâng trần `/products` thẻ nội bộ 50 → 200 (2026-12-10)
+
+PO duyệt nội dung 2026-12-10 ("Nâng lên 200"). Hợp đồng: [specs/machine-api-limit-200/VERIFICATION.md](../../specs/machine-api-limit-200/VERIFICATION.md). Chỉ đổi 1 dòng trong `machine_api.py` (`INTERNAL_MAX_LIMIT`). Không đổi `/products/batch`, thẻ khách, role database, Nginx; không migration. Bot n8n phải tự gửi `limit=200` thì mới thấy thêm sản phẩm (đổi **sau** khi production đã nhận bản này).
+
+`machine_api.py`: bản cũ sha256 `4b44868f65464960326921cb11c7d1f42b2a0f2ecbdbd0d5f85f936efe25501e`, bản mới `715c208e5231a1cfa18f07537e37fb817b88609074d93002bdb44e01c53fd34b`.
+
+### Production — CHƯA làm, cần PO duyệt trực tiếp
+
+Chạy từ máy làm việc, trong thư mục kho có nhánh `feature/machine-api-limit-200`. Dừng ngay nếu một kiểm tra không đúng.
+
+1. Kiểm trước (chỉ đọc), phải thấy 3 dịch vụ `active` và đúng sha256 bản cũ:
+
+```bash
+ssh python 'systemctl is-active search-tools-pg search-tools-machine-api nginx; sha256sum /srv/search-tools-machine-api/app/machine_api.py'
+```
+
+2. Sao lưu:
+
+```bash
+ssh python 'sudo mkdir -p /root/machine-limit200 && sudo cp -p /srv/search-tools-machine-api/app/machine_api.py /root/machine-limit200/machine_api.py.before'
+```
+
+3. Chép bản mới, đối chiếu sha256 bản mới:
+
+```bash
+git show feature/machine-api-limit-200:machine_api.py | ssh python 'sudo tee /root/machine-limit200/machine_api.py.after >/dev/null && sudo sha256sum /root/machine-limit200/machine_api.py.after'
+```
+
+4. Cài và khởi động lại **chỉ** cổng API máy (ứng dụng nhân viên không khởi động lại; bot mất kết nối vài giây):
+
+```bash
+ssh python 'sudo install -m 0644 -o root -g root /root/machine-limit200/machine_api.py.after /srv/search-tools-machine-api/app/machine_api.py && sudo systemctl restart search-tools-machine-api && sleep 3 && systemctl is-active search-tools-machine-api && curl -s http://127.0.0.1:8100/machine/v1/health'
+```
+
+5. Hậu kiểm: trang đăng nhập nhân viên vẫn 200; gọi không thẻ vẫn 401; một lượt gọi chỉ đọc qua n8n với `limit=200` (thẻ đang dùng của n8n) trả hơn 50 sản phẩm cho `64-17-5`.
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' https://search.standards.com.vn/login
+```
+
+```bash
+ssh python 'curl -s -o /dev/null -w "%{http_code}\n" "http://127.0.0.1:8100/machine/v1/products?q=64-17-5&limit=200"; sudo journalctl -u search-tools-machine-api --since "-5 min" -o cat | grep -c -E "ERROR|Traceback"'
+```
+
+**Quay lại** (không đụng dữ liệu):
+
+```bash
+ssh python 'sudo install -m 0644 -o root -g root /root/machine-limit200/machine_api.py.before /srv/search-tools-machine-api/app/machine_api.py && sudo systemctl restart search-tools-machine-api && sleep 3 && systemctl is-active search-tools-machine-api'
+```
